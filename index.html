@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entretien Maison Fred</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #e6f4f1;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    button, select, input[type="search"], input[type="text"], input[type="number"], input[type="date"], textarea {
+      font: inherit;
+      padding: 0.48rem 0.72rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    button.ghost {
+      background: transparent;
+    }
+    a.cal-link {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 0.32rem 0.55rem;
+      border: 1px solid #b2dfd8;
+      background: var(--primary-light);
+      border-radius: 7px;
+    }
+    a.cal-link:hover { opacity: 0.88; }
+    button:hover { opacity: 0.9; }
+    main {
+      max-width: 1140px;
+      margin: 1.15rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+    }
+    .stat-num { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .task-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .task-card.completed-card {
+      opacity: 0.88;
+      background: #fafbfc;
+    }
+    .task-main {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      flex: 1 1 360px;
+    }
+    .task-check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    .task-title.is-done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .task-notes {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0.25rem 0 0.35rem;
+      white-space: pre-wrap;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+    }
+    .badge {
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .badge.neutral { background: #f1f5f9; color: #334155; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .task-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .due-line {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .task-btns {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .empty {
+      text-align: center;
+      padding: 2rem;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 540px;
+      padding: 1.25rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal h2 {
+      margin: 0 0 1rem;
+      font-size: 1.1rem;
+    }
+    .field {
+      margin-bottom: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    .recurrence-box {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .seasons-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 0.2rem;
+    }
+    .seasons-box label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>🏠 Entretien Maison Fred</h1>
+      <div class="actions">
+        <button class="primary" id="btnNewTask">+ Nouvelle tâche</button>
+        <button id="btnExportIcsAll">Exporter agenda (.ics)</button>
+        <button id="btnExport">Exporter JSON</button>
+        <button id="btnImport">Importer JSON</button>
+        <button class="ghost" id="btnResetDates">Réinitialiser dates</button>
+        <input type="file" id="fileInput" accept=".json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" id="stats"></section>
+
+    <section class="filters">
+      <input type="search" id="searchInput" placeholder="Rechercher une tâche ou note..." />
+      <select id="sectionFilter">
+        <option value="all">Toutes sections (Int. / Ext.)</option>
+        <option value="interior">Intérieur</option>
+        <option value="exterior">Extérieur</option>
+      </select>
+      <select id="zoneFilter">
+        <option value="all">Toutes les zones</option>
+      </select>
+      <select id="freqFilter">
+        <option value="all">Toutes fréquences</option>
+        <option value="weekly">Hebdomadaire</option>
+        <option value="biweekly">2 Semaines</option>
+        <option value="monthly">Mensuel</option>
+        <option value="yearly">Annuel</option>
+        <option value="every_2_years">2 Ans</option>
+        <option value="seasonal">Saisonnier</option>
+      </select>
+      <select id="seasonFilter">
+        <option value="all">Toutes saisons</option>
+        <option value="spring">Printemps</option>
+        <option value="summer">Été</option>
+        <option value="autumn">Automne</option>
+        <option value="winter">Hiver</option>
+      </select>
+      <select id="statusFilter">
+        <option value="all">Tous statuts</option>
+        <option value="due">À faire / En retard</option>
+        <option value="done">Cochées / À jour</option>
+      </select>
+    </section>
+
+    <section class="task-list" id="taskList"></section>
+  </main>
+
+  <!-- Modal Création / Modification -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <h2 id="modalTitle">Nouvelle tâche</h2>
+      <form id="taskForm">
+        <input type="hidden" id="editTaskId" />
+        <div class="field">
+          <label for="fTitle">Nom de la tâche *</label>
+          <input type="text" id="fTitle" required placeholder="Ex. Nettoyer le filtre de la hotte" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fSection">Section *</label>
+            <select id="fSection" required>
+              <option value="interior">Intérieur</option>
+              <option value="exterior">Extérieur</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fZone">Zone / Pièce *</label>
+            <input type="text" id="fZone" list="zoneSuggestions" required placeholder="Ex. Cuisine" />
+            <datalist id="zoneSuggestions"></datalist>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fFrequency">Catégorie de fréquence *</label>
+            <select id="fFrequency" required>
+              <option value="weekly">Hebdomadaire</option>
+              <option value="biweekly">2 Semaines</option>
+              <option value="monthly">Mensuel</option>
+              <option value="yearly">Annuel</option>
+              <option value="every_2_years">2 Ans</option>
+              <option value="seasonal">Saisonnier</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fLastDone">Dernière réalisation</label>
+            <input type="date" id="fLastDone" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Récurrence personnalisée (répéter tous les...)</label>
+          <div class="recurrence-box">
+            <input type="number" id="fRepeatEvery" min="1" max="365" value="1" required />
+            <select id="fRepeatUnit">
+              <option value="days">Jour(s)</option>
+              <option value="weeks">Semaine(s)</option>
+              <option value="months">Mois</option>
+              <option value="years">Année(s)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="seasonsField">
+          <label>Saisons concernées (si saisonnier)</label>
+          <div class="seasons-box">
+            <label><input type="checkbox" name="fSeason" value="spring" /> Printemps</label>
+            <label><input type="checkbox" name="fSeason" value="summer" /> Été</label>
+            <label><input type="checkbox" name="fSeason" value="autumn" /> Automne</label>
+            <label><input type="checkbox" name="fSeason" value="winter" /> Hiver</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fNotes">Notes / détails</label>
+          <textarea id="fNotes" rows="2" placeholder="Produit à utiliser, outils, remarques..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="ghost" id="btnCancelModal">Annuler</button>
+          <button type="submit" class="primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "entretien_maison_fred_v5";
+
+    const INITIAL_DATA = [{"id":"task_001","title":"Entretien des plantes","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"weekly","frequency_fr":"Hebdomadaire","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"weeks"},{"id":"task_002","title":"Passer la balayeuse","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"biweekly","frequency_fr":"2 Semaines","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"weeks"},{"id":"task_003","title":"Changer les draps","section":"interior","section_fr":"Intérieur","zone":"Chambre des maîtres","frequency":"biweekly","frequency_fr":"2 Semaines","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"weeks"},{"id":"task_004","title":"Changer les draps","section":"interior","section_fr":"Intérieur","zone":"Chambre d'amis","frequency":"biweekly","frequency_fr":"2 Semaines","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"weeks"},{"id":"task_005","title":"Changer les draps","section":"interior","section_fr":"Intérieur","zone":"Chambre Pearl","frequency":"biweekly","frequency_fr":"2 Semaines","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"weeks"},{"id":"task_006","title":"Changer les draps","section":"interior","section_fr":"Intérieur","zone":"Chambre Rose","frequency":"biweekly","frequency_fr":"2 Semaines","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"weeks"},{"id":"task_007","title":"Laver les planchers","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"biweekly","frequency_fr":"2 Semaines","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"weeks"},{"id":"task_008","title":"Épousseter","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_009","title":"Laver les armoires","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_010","title":"Laver la toilette","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (haut)","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_011","title":"Laver les murs","section":"interior","section_fr":"Intérieur","zone":"Chambre des maîtres","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_012","title":"Laver la toilette","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (sous-sol)","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_013","title":"Laver les poubelles","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_014","title":"Laver les poubelles","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (haut)","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_015","title":"Laver les poubelles","section":"interior","section_fr":"Intérieur","zone":"Chambre des maîtres","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_016","title":"Laver les poubelles","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (sous-sol)","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_017","title":"Laver les poubelles","section":"interior","section_fr":"Intérieur","zone":"Salle de lavage","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_018","title":"Laver les poubelles","section":"interior","section_fr":"Intérieur","zone":"Atelier","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_019","title":"Laver le micro-ondes","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_020","title":"Laver et nettoyer sous le divan","section":"interior","section_fr":"Intérieur","zone":"Salon","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_021","title":"Ménage du congélateur","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_022","title":"Faire le ménage des médicaments expirés","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (haut)","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_023","title":"Faire le ménage des médicaments expirés","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (sous-sol)","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_024","title":"Vider le chauffe-eau","section":"interior","section_fr":"Intérieur","zone":"Salle de lavage","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_025","title":"Ménage du garde-manger et des armoires","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_026","title":"Revoir les assurances","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"every_2_years","frequency_fr":"2 Ans","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"years"},{"id":"task_027","title":"Revoir le forfait Internet","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"every_2_years","frequency_fr":"2 Ans","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"years"},{"id":"task_028","title":"Laver les fenêtres","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_029","title":"Nettoyer le lave-vaisselle","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_030","title":"Nettoyer le bain","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (haut)","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_031","title":"Nettoyer la douche","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (sous-sol)","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_032","title":"Nettoyer les filtres de la laveuse","section":"interior","section_fr":"Intérieur","zone":"Salle de lavage","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_033","title":"Vérifier les joints de silicone des portes","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_034","title":"Remplacer le bicarbonate de soude dans le réfrigérateur","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_035","title":"Nettoyer les drains d'éviers","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (haut)","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_036","title":"Rotationner le matelas","section":"interior","section_fr":"Intérieur","zone":"Chambre des maîtres","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_037","title":"Rotationner le matelas","section":"interior","section_fr":"Intérieur","zone":"Chambre d'amis","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_038","title":"Nettoyer les drains d'éviers","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (sous-sol)","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_039","title":"Nettoyer les filtres de la sécheuse","section":"interior","section_fr":"Intérieur","zone":"Salle de lavage","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_040","title":"Rotationner le matelas","section":"interior","section_fr":"Intérieur","zone":"Chambre Rose","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_041","title":"Vérifier les joints de silicone des fenêtres","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_042","title":"Faire le ménage des produits expirés des réfrigérateurs","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_043","title":"Nettoyer les filtres des grilles d'aération / chambranles","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (haut)","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_044","title":"Laver les oreillers","section":"interior","section_fr":"Intérieur","zone":"Chambre des maîtres","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_045","title":"Laver les oreillers","section":"interior","section_fr":"Intérieur","zone":"Chambre d'amis","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_046","title":"Nettoyer les filtres des grilles d'aération / chambranles","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (sous-sol)","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_047","title":"Laver les oreillers","section":"interior","section_fr":"Intérieur","zone":"Chambre Rose","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_048","title":"Laver les rideaux / stores","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer"],"seasons_fr":["Printemps","Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_049","title":"Entretien de la machine à glace","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_050","title":"Nettoyer le ventilateur (fan)","section":"interior","section_fr":"Intérieur","zone":"Salle de bain (sous-sol)","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_051","title":"Passer la balayeuse sur les serpentins (coils) des réfrigérateurs","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","summer","autumn","winter"],"seasons_fr":["Printemps","Été","Automne","Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_052","title":"Vérifier les fuites d'air et l'étanchéité des portes","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_053","title":"Nettoyer les fours","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_054","title":"Laver les moustiquaires","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_055","title":"Vérifier les vis qui ressortent dans le gypse","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_056","title":"Retouches de peinture","section":"interior","section_fr":"Intérieur","zone":"Toute la maison","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_057","title":"Remplacer les piles des détecteurs de fumée","section":"interior","section_fr":"Intérieur","zone":"Cuisine","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["winter"],"seasons_fr":["Hiver"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_058","title":"Laver les fenêtres","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_059","title":"Vérifier les joints de silicone des portes","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_060","title":"Vérifier les joints de silicone des fenêtres","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_061","title":"Inspecter le toit","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_062","title":"Inspecter la cheminée","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["summer"],"seasons_fr":["Été"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_063","title":"Fermer la toile / contour d'hiver de l'abri d'auto (carport)","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_064","title":"Ranger l'ensemble de patio","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_065","title":"Ranger la balançoire de pneus","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_066","title":"Enlever les rallonges de gouttières","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_067","title":"Installer l'abri d'auto (carport)","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_068","title":"Ménage des remises","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring","autumn"],"seasons_fr":["Printemps","Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_069","title":"Ramasser les feuilles","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_070","title":"Couvrir la thermopompe","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_071","title":"Laver les bacs (poubelle, recyclage, compost)","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_072","title":"Vérifier les gouttières","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["autumn"],"seasons_fr":["Automne"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_073","title":"Ouvrir la toile / contour d'hiver de l'abri d'auto (carport)","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring"],"seasons_fr":["Printemps"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_074","title":"Sortir l'ensemble de patio","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring"],"seasons_fr":["Printemps"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_075","title":"Sortir la balançoire de pneus","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring"],"seasons_fr":["Printemps"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_076","title":"Installer les rallonges de gouttières","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring"],"seasons_fr":["Printemps"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_077","title":"Retirer l'abri d'auto (carport)","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring"],"seasons_fr":["Printemps"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_078","title":"Découvrir la thermopompe","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring"],"seasons_fr":["Printemps"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_079","title":"Laver l'intérieur de la thermopompe","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"seasonal","frequency_fr":"Saisonnier","seasons":["spring"],"seasons_fr":["Printemps"],"last_completed_at":null,"notes":"","repeat_every":3,"repeat_unit":"months"},{"id":"task_080","title":"Tondre le gazon","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"weekly","frequency_fr":"Hebdomadaire","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"weeks"},{"id":"task_081","title":"Passer le coupe-bordure","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"weekly","frequency_fr":"Hebdomadaire","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"weeks"},{"id":"task_082","title":"Entretien des plates-bandes","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_083","title":"Laver l'abri d'auto (carport) et l'entrée","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"monthly","frequency_fr":"Mensuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"months"},{"id":"task_084","title":"Laver le revêtement extérieur (clin/clapboard)","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_085","title":"Inspecter les fissures de fondation","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"yearly","frequency_fr":"Annuel","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":1,"repeat_unit":"years"},{"id":"task_086","title":"Aiguiser les lames de tondeuse","section":"exterior","section_fr":"Extérieur","zone":"Extérieur / Terrain","frequency":"every_2_years","frequency_fr":"2 Ans","seasons":[],"seasons_fr":[],"last_completed_at":null,"notes":"","repeat_every":2,"repeat_unit":"years"}];
+
+    const DEFAULT_REPEAT = {
+      weekly: { every: 1, unit: "weeks" },
+      biweekly: { every: 2, unit: "weeks" },
+      monthly: { every: 1, unit: "months" },
+      yearly: { every: 1, unit: "years" },
+      every_2_years: { every: 2, unit: "years" },
+      seasonal: { every: 3, unit: "months" }
+    };
+
+    const FREQ_LABELS = {
+      weekly: "Hebdomadaire",
+      biweekly: "2 Semaines",
+      monthly: "Mensuel",
+      yearly: "Annuel",
+      every_2_years: "2 Ans",
+      seasonal: "Saisonnier"
+    };
+
+    const UNIT_LABELS = {
+      days: { sing: "jour", plur: "jours", rrule: "DAILY" },
+      weeks: { sing: "semaine", plur: "semaines", rrule: "WEEKLY" },
+      months: { sing: "mois", plur: "mois", rrule: "MONTHLY" },
+      years: { sing: "an", plur: "ans", rrule: "YEARLY" }
+    };
+
+    const SEASON_LABELS = {
+      spring: "Printemps",
+      summer: "Été",
+      autumn: "Automne",
+      winter: "Hiver"
+    };
+
+    // Dates de début des saisons (hémisphère nord)
+    const SEASON_START_MD = {
+      spring: [3, 20],
+      summer: [6, 21],
+      autumn: [9, 22],
+      winter: [12, 21]
+    };
+
+    function getSeasonWindow(year, season) {
+      const [m, d] = SEASON_START_MD[season] || [3, 20];
+      const start = new Date(year, m - 1, d, 9, 0, 0, 0);
+      const end = new Date(start.getTime() + 92 * 24 * 60 * 60 * 1000);
+      return { start, end };
+    }
+
+    function getNextSeasonStart(seasons, refDate) {
+      const list = Array.isArray(seasons) && seasons.length ? seasons : ["spring", "summer", "autumn", "winter"];
+      const base = new Date(refDate.getTime());
+      base.setHours(9, 0, 0, 0);
+
+      const candidates = [];
+      for (let y = base.getFullYear() - 1; y <= base.getFullYear() + 2; y++) {
+        for (const s of list) {
+          const { start } = getSeasonWindow(y, s);
+          candidates.push(start);
+        }
+      }
+      candidates.sort((a, b) => a.getTime() - b.getTime());
+      const upcoming = candidates.find(d => d.getTime() >= base.getTime());
+      return upcoming || candidates[candidates.length - 1];
+    }
+
+    function isInsideActiveSeasonWindow(task, now) {
+      const list = Array.isArray(task.seasons) ? task.seasons : [];
+      if (!list.length) return false;
+      for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 1; y++) {
+        for (const s of list) {
+          const { start, end } = getSeasonWindow(y, s);
+          if (now.getTime() >= start.getTime() && now.getTime() <= end.getTime()) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function getRecurrence(task) {
+      const def = DEFAULT_REPEAT[task.frequency] || { every: 1, unit: "months" };
+      const every = Math.max(1, Number(task.repeat_every) || def.every);
+      const unit = UNIT_LABELS[task.repeat_unit] ? task.repeat_unit : def.unit;
+      return { every, unit };
+    }
+
+    function formatRecurrence(task) {
+      if (task.frequency === "seasonal" && Array.isArray(task.seasons) && task.seasons.length > 0) {
+        const sNames = task.seasons.map(s => SEASON_LABELS[s] || s);
+        return `Saisonnier (${sNames.join(", ")})`;
+      }
+      const { every, unit } = getRecurrence(task);
+      const u = UNIT_LABELS[unit];
+      return every === 1 ? `Tous les 1 ${u.sing}` : `Tous les ${every} ${u.plur}`;
+    }
+
+    // Ajoute l'intervalle exactement à partir de la date de réalisation (ex. complété le 4 -> +1 mois = le 4 suivant)
+    function addIntervalFromCompletion(dateObj, every, unit) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 9, 0, 0, 0);
+      if (unit === "days") {
+        d.setDate(d.getDate() + every);
+      } else if (unit === "weeks") {
+        d.setDate(d.getDate() + every * 7);
+      } else if (unit === "months") {
+        const targetMonth = d.getMonth() + every;
+        const origDay = d.getDate();
+        d.setDate(1);
+        d.setMonth(targetMonth);
+        const maxDayInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        d.setDate(Math.min(origDay, maxDayInMonth));
+      } else if (unit === "years") {
+        const targetYear = d.getFullYear() + every;
+        const origMonth = d.getMonth();
+        const origDay = d.getDate();
+        d.setDate(1);
+        d.setFullYear(targetYear);
+        d.setMonth(origMonth);
+        const maxDayInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        d.setDate(Math.min(origDay, maxDayInMonth));
+      }
+      return d;
+    }
+
+    function getNextDueDate(task) {
+      const now = new Date();
+      now.setHours(9, 0, 0, 0);
+
+      // Tâche saisonnière : alignée sur le début des saisons ciblées
+      if (task.frequency === "seasonal" && Array.isArray(task.seasons) && task.seasons.length > 0) {
+        if (!task.last_completed_at) {
+          if (isInsideActiveSeasonWindow(task, now)) return now;
+          return getNextSeasonStart(task.seasons, now);
+        }
+        const last = new Date(task.last_completed_at);
+        if (Number.isNaN(last.getTime())) return getNextSeasonStart(task.seasons, now);
+        const afterLast = new Date(last.getTime() + 14 * 24 * 60 * 60 * 1000);
+        return getNextSeasonStart(task.seasons, afterLast);
+      }
+
+      // Toutes les autres tâches : la récurrence démarre à la date où elle a été complétée
+      const { every, unit } = getRecurrence(task);
+      if (!task.last_completed_at) return now;
+      const last = new Date(task.last_completed_at);
+      if (Number.isNaN(last.getTime())) return now;
+      return addIntervalFromCompletion(last, every, unit);
+    }
+
+    function isDue(task) {
+      const now = new Date();
+      if (!task.last_completed_at) {
+        if (task.frequency === "seasonal" && Array.isArray(task.seasons) && task.seasons.length > 0) {
+          return isInsideActiveSeasonWindow(task, now);
+        }
+        return true;
+      }
+      const nextDue = getNextDueDate(task);
+      return now.getTime() >= nextDue.getTime();
+    }
+
+    function getCurrentSeason() {
+      const m = new Date().getMonth() + 1;
+      if (m >= 3 && m <= 5) return "spring";
+      if (m >= 6 && m <= 8) return "summer";
+      if (m >= 9 && m <= 11) return "autumn";
+      return "winter";
+    }
+
+    function formatIcsDate(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+    }
+
+    function formatGCalDate(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+    }
+
+    function escapeIcsText(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/\n/g, "\\n");
+    }
+
+    function getRecurrenceRuleString(task) {
+      if (task.frequency === "seasonal" && Array.isArray(task.seasons) && task.seasons.length > 0) {
+        const monthsMap = { spring: 3, summer: 6, autumn: 9, winter: 12 };
+        const months = task.seasons.map(s => monthsMap[s]).filter(Boolean);
+        if (months.length) {
+          return `RRULE:FREQ=YEARLY;BYMONTH=${months.join(",")};BYMONTHDAY=21`;
+        }
+      }
+      const { every, unit } = getRecurrence(task);
+      const rruleFreq = UNIT_LABELS[unit].rrule;
+      return `RRULE:FREQ=${rruleFreq};INTERVAL=${every}`;
+    }
+
+    function buildGoogleCalendarUrl(task) {
+      const start = getNextDueDate(task);
+      const end = new Date(start.getTime() + 30 * 60 * 1000);
+      const details = [
+        `Section : ${task.section === "exterior" ? "Extérieur" : "Intérieur"}`,
+        `Zone : ${task.zone}`,
+        `Récurrence : ${formatRecurrence(task)}`,
+        task.notes ? `Notes : ${task.notes}` : ""
+      ].filter(Boolean).join("\n");
+
+      const rrule = getRecurrenceRuleString(task).replace(/^RRULE:/, "");
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: `[Maison Fred] ${task.title}`,
+        dates: `${formatGCalDate(start)}/${formatGCalDate(end)}`,
+        details,
+        location: task.zone || "Maison Fred",
+        recur: `RRULE:${rrule}`
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function buildIcsEvent(task) {
+      const start = getNextDueDate(task);
+      const end = new Date(start.getTime() + 30 * 60 * 1000);
+      const desc = [
+        `Section: ${task.section === "exterior" ? "Extérieur" : "Intérieur"}`,
+        `Zone: ${task.zone}`,
+        `Récurrence: ${formatRecurrence(task)}`,
+        task.notes ? `Notes: ${task.notes}` : ""
+      ].filter(Boolean).join("\n");
+
+      return [
+        "BEGIN:VEVENT",
+        `UID:${escapeIcsText(task.id)}@entretien-maison-fred.local`,
+        `DTSTAMP:${formatIcsDate(new Date())}`,
+        `DTSTART:${formatIcsDate(start)}`,
+        `DTEND:${formatIcsDate(end)}`,
+        getRecurrenceRuleString(task),
+        `SUMMARY:${escapeIcsText("[Maison Fred] " + task.title)}`,
+        `LOCATION:${escapeIcsText(task.zone)}`,
+        `DESCRIPTION:${escapeIcsText(desc)}`,
+        "END:VEVENT"
+      ].join("\r\n");
+    }
+
+    function downloadIcsFile(taskList, filename) {
+      const content = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Entretien Maison Fred//FR",
+        ...taskList.map(buildIcsEvent),
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.exportSingleIcs = function(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      downloadIcsFile([task], `${task.id}-entretien-fred.ics`);
+    };
+
+    function loadTasks() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      return structuredClone(INITIAL_DATA);
+    }
+
+    let tasks = loadTasks();
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      refreshZoneOptions();
+      render();
+    }
+
+    function refreshZoneOptions() {
+      const select = document.getElementById("zoneFilter");
+      const currentVal = select.value;
+      const zones = [...new Set(tasks.map(t => t.zone).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+
+      select.innerHTML = `<option value="all">Toutes les zones</option>` +
+        zones.map(z => `<option value="${escapeAttr(z)}">${escapeHtml(z)}</option>`).join("");
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+
+      const datalist = document.getElementById("zoneSuggestions");
+      datalist.innerHTML = zones.map(z => `<option value="${escapeAttr(z)}"></option>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function render() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sec = document.getElementById("sectionFilter").value;
+      const zone = document.getElementById("zoneFilter").value;
+      const freq = document.getElementById("freqFilter").value;
+      const season = document.getElementById("seasonFilter").value;
+      const status = document.getElementById("statusFilter").value;
+
+      const dueCount = tasks.filter(isDue).length;
+      const doneCount = tasks.length - dueCount;
+      const curSeason = getCurrentSeason();
+
+      document.getElementById("stats").innerHTML = `
+        <div class="stat-card"><div class="stat-num">${tasks.length}</div><div class="stat-label">Tâches actives</div></div>
+        <div class="stat-card"><div class="stat-num">${dueCount}</div><div class="stat-label">À faire / en retard</div></div>
+        <div class="stat-card"><div class="stat-num">${doneCount}</div><div class="stat-label">Cochées / à jour</div></div>
+        <div class="stat-card"><div class="stat-num">${SEASON_LABELS[curSeason]}</div><div class="stat-label">Saison actuelle</div></div>
+      `;
+
+      const filtered = tasks.filter(t => {
+        const titleMatch = (t.title || "").toLowerCase().includes(search);
+        const zoneMatch = (t.zone || "").toLowerCase().includes(search);
+        const notesMatch = (t.notes || "").toLowerCase().includes(search);
+        if (search && !titleMatch && !zoneMatch && !notesMatch) return false;
+        if (sec !== "all" && t.section !== sec) return false;
+        if (zone !== "all" && t.zone !== zone) return false;
+        if (freq !== "all" && t.frequency !== freq) return false;
+        if (season !== "all" && (!t.seasons || !t.seasons.includes(season))) return false;
+        const due = isDue(t);
+        if (status === "due" && !due) return false;
+        if (status === "done" && due) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById("taskList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">Aucune tâche ne correspond aux filtres sélectionnés.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => {
+        const due = isDue(t);
+        const checked = !due;
+        const seasonsList = (t.seasons && t.seasons.length)
+          ? t.seasons.map(s => SEASON_LABELS[s] || s)
+          : (t.seasons_fr || []);
+        const seasonsText = seasonsList.length ? ` • ${seasonsList.join(", ")}` : "";
+        const freqLabel = FREQ_LABELS[t.frequency] || t.frequency_fr || t.frequency;
+        const recText = formatRecurrence(t);
+        const secLabel = t.section === "exterior" ? "Extérieur" : "Intérieur";
+        const nextDueStr = getNextDueDate(t).toLocaleDateString("fr-CA");
+        const lastText = t.last_completed_at
+          ? `Fait le ${new Date(t.last_completed_at).toLocaleDateString("fr-CA")}`
+          : "Jamais complétée";
+        const gcalUrl = escapeAttr(buildGoogleCalendarUrl(t));
+
+        return `
+          <div class="task-card ${checked ? "completed-card" : ""}">
+            <div class="task-main">
+              <input
+                type="checkbox"
+                class="task-check"
+                ${checked ? "checked" : ""}
+                aria-label="Marquer ${escapeAttr(t.title)} comme faite"
+                onchange="toggleTaskChecked('${t.id}', this.checked)"
+              />
+              <div>
+                <div class="task-title ${checked ? "is-done" : ""}">${escapeHtml(t.title)}</div>
+                ${t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : ""}
+                <div class="meta">
+                  <span class="badge">${escapeHtml(secLabel)}</span>
+                  <span class="badge neutral">${escapeHtml(t.zone)}</span>
+                  <span class="badge neutral">${escapeHtml(freqLabel + seasonsText)}</span>
+                  <span class="badge neutral">🔁 ${escapeHtml(recText)}</span>
+                  <span class="badge ${due ? "warn" : "ok"}">${due ? "À faire" : "Fait"}</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-right">
+              <span>${escapeHtml(lastText)}</span>
+              <span class="due-line">Prochaine : ${escapeHtml(nextDueStr)}</span>
+              <div class="task-btns">
+                <a class="cal-link" href="${gcalUrl}" target="_blank" rel="noopener">Google Agenda</a>
+                <button onclick="exportSingleIcs('${t.id}')">.ics</button>
+                <button onclick="openEditModal('${t.id}')">Modifier</button>
+                <button class="danger" onclick="deleteTask('${t.id}')">Supprimer</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.toggleTaskChecked = function(id, checked) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.last_completed_at = checked ? new Date().toISOString() : null;
+      saveTasks();
+    };
+
+    window.deleteTask = function(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      if (confirm(`Supprimer la tâche « ${task.title} » ?`)) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveTasks();
+      }
+    };
+
+    const modal = document.getElementById("taskModal");
+    const form = document.getElementById("taskForm");
+    const freqSelect = document.getElementById("fFrequency");
+
+    freqSelect.addEventListener("change", () => {
+      const def = DEFAULT_REPEAT[freqSelect.value] || { every: 1, unit: "months" };
+      document.getElementById("fRepeatEvery").value = def.every;
+      document.getElementById("fRepeatUnit").value = def.unit;
+    });
+
+    function openNewModal() {
+      document.getElementById("modalTitle").textContent = "Nouvelle tâche";
+      document.getElementById("editTaskId").value = "";
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fSection").value = "interior";
+      document.getElementById("fZone").value = "Toute la maison";
+      document.getElementById("fFrequency").value = "monthly";
+      document.getElementById("fRepeatEvery").value = 1;
+      document.getElementById("fRepeatUnit").value = "months";
+      document.getElementById("fLastDone").value = "";
+      document.getElementById("fNotes").value = "";
+      document.querySelectorAll('input[name="fSeason"]').forEach(cb => { cb.checked = false; });
+      modal.classList.add("open");
+      document.getElementById("fTitle").focus();
+    }
+
+    window.openEditModal = function(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      const rec = getRecurrence(task);
+      document.getElementById("modalTitle").textContent = "Modifier la tâche";
+      document.getElementById("editTaskId").value = task.id;
+      document.getElementById("fTitle").value = task.title || "";
+      document.getElementById("fSection").value = task.section || "interior";
+      document.getElementById("fZone").value = task.zone || "";
+      document.getElementById("fFrequency").value = task.frequency || "monthly";
+      document.getElementById("fRepeatEvery").value = rec.every;
+      document.getElementById("fRepeatUnit").value = rec.unit;
+      document.getElementById("fNotes").value = task.notes || "";
+
+      if (task.last_completed_at) {
+        const d = new Date(task.last_completed_at);
+        document.getElementById("fLastDone").value = Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+      } else {
+        document.getElementById("fLastDone").value = "";
+      }
+
+      const sSet = new Set(task.seasons || []);
+      document.querySelectorAll('input[name="fSeason"]').forEach(cb => {
+        cb.checked = sSet.has(cb.value);
+      });
+
+      modal.classList.add("open");
+      document.getElementById("fTitle").focus();
+    };
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editTaskId").value;
+      const title = document.getElementById("fTitle").value.trim();
+      const section = document.getElementById("fSection").value;
+      const zone = document.getElementById("fZone").value.trim() || "Toute la maison";
+      const frequency = document.getElementById("fFrequency").value;
+      const repeat_every = Math.max(1, Number(document.getElementById("fRepeatEvery").value) || 1);
+      const repeat_unit = document.getElementById("fRepeatUnit").value;
+      const notes = document.getElementById("fNotes").value.trim();
+      const lastDoneVal = document.getElementById("fLastDone").value;
+      const seasons = [...document.querySelectorAll('input[name="fSeason"]:checked')].map(cb => cb.value);
+
+      if (!title) return;
+
+      const last_completed_at = lastDoneVal ? new Date(lastDoneVal + "T12:00:00").toISOString() : null;
+      const payload = {
+        title,
+        section,
+        section_fr: section === "exterior" ? "Extérieur" : "Intérieur",
+        zone,
+        frequency,
+        frequency_fr: FREQ_LABELS[frequency] || frequency,
+        repeat_every,
+        repeat_unit,
+        seasons: frequency === "seasonal" ? seasons : [],
+        seasons_fr: frequency === "seasonal" ? seasons.map(s => SEASON_LABELS[s] || s) : [],
+        last_completed_at,
+        notes
+      };
+
+      if (id) {
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          tasks[idx] = { ...tasks[idx], ...payload };
+        }
+      } else {
+        const newId = "task_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        tasks.unshift({ id: newId, ...payload });
+      }
+
+      saveTasks();
+      closeModal();
+    });
+
+    document.getElementById("btnNewTask").addEventListener("click", openNewModal);
+    document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById("btnExportIcsAll").addEventListener("click", () => {
+      const dueTasks = tasks.filter(isDue);
+      const target = dueTasks.length ? dueTasks : tasks;
+      downloadIcsFile(target, `entretien-maison-fred-${new Date().toISOString().slice(0, 10)}.ics`);
+    });
+
+    ["searchInput", "sectionFilter", "zoneFilter", "freqFilter", "seasonFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `entretien-maison-fred-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnImport").addEventListener("click", () => {
+      document.getElementById("fileInput").click();
+    });
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed)) {
+          tasks = parsed;
+          saveTasks();
+        } else {
+          alert("Le fichier JSON doit contenir une liste de tâches.");
+        }
+      } catch (err) {
+        alert("Fichier JSON invalide.");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("btnResetDates").addEventListener("click", () => {
+      if (confirm("Décocher toutes les tâches et effacer les dates de réalisation ?")) {
+        tasks = tasks.map(t => ({ ...t, last_completed_at: null }));
+        saveTasks();
+      }
+    });
+
+    refreshZoneOptions();
+    render();
+  </script>
+</body>
+</html>
