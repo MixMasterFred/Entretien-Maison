@@ -625,6 +625,7 @@
       weekly: "Hebdomadaire",
       biweekly: "2 Semaines",
       monthly: "Mensuel",
+      semiannual: "6 Mois",
       yearly: "Annuel",
       every_2_years: "2 Ans",
       seasonal: "Saisonnier"
@@ -1259,7 +1260,7 @@
       const payload = {
         title,
         section,
-        section_fr: section === "exterior" ? "Extérieur" : "Intérieur",
+        section_fr: section === "exterior" ? "Extérieur" : section === "auto" ? "Auto" : "Intérieur",
         zone,
         frequency,
         frequency_fr: FREQ_LABELS[frequency] || frequency,
