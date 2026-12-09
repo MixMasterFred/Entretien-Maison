@@ -1370,26 +1370,34 @@
         });
       }
     });
+const GOOGLE_CLIENT_ID = 'pt5l8k77sm51a6pvj6eia3iptfnl0aog.apps.googleusercontent.com';
 
-    function syncWithGoogleCalendar() {
-      if (!GOOGLE_CLIENT_ID ||const GOOGLE_CLIENT_ID = 'pt5l8k77sm51a6pvj6eia3iptfnl0aog.apps.googleusercontent.com';)) {
-        alert('Ajoutez d’abord votre vrai Client ID Google Cloud dans GOOGLE_CLIENT_ID.');
-        return;
-      }
-      if (!tokenClient && window.google && window.google.accounts && window.google.accounts.oauth2) {
-        tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: SCOPES,
-          callback: async (tokenResponse) => {
-            if (tokenResponse.error) {
-              alert('Erreur de connexion Google : ' + tokenResponse.error);
-              return;
-            }
-            accessToken = tokenResponse.access_token;
-            await runCalendarSync();
-          },
-        });
-      }
+function syncWithGoogleCalendar() {
+  if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.startsWith('COLLEZ_VOTRE_CLIENT_ID_ICI')) {
+    alert('Ajoutez d’abord votre vrai Client ID Google Cloud dans GOOGLE_CLIENT_ID.');
+    return;
+  }
+  if (!tokenClient && window.google && window.google.accounts && window.google.accounts.oauth2) {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: SCOPES,
+      callback: async (tokenResponse) => {
+        if (tokenResponse.error) {
+          alert('Erreur de connexion Google : ' + tokenResponse.error);
+          return;
+        }
+        accessToken = tokenResponse.access_token;
+        await runCalendarSync();
+      },
+    });
+  }
+  if (!tokenClient) {
+    alert('Le service Google est en cours de chargement, réessayez dans un instant.');
+    return;
+  }
+  tokenClient.requestAccessToken({ prompt: accessToken ? '' : 'consent' });
+}
+    
       if (!tokenClient) {
         alert('Le service Google est en cours de chargement, réessayez dans un instant.');
         return;
